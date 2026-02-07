@@ -386,26 +386,26 @@ npm install @tanstack/react-query react-intersection-observer
 
 ---
 
-### Phase 7: 新闻分类（预计1-2天）
+### Phase 7: 新闻分类 ✅ 已完成
 
 #### 任务7.1: 扩展NewsCategory类型
 - **文件**：`lib/types.ts`
 - **操作**：
-  - 添加行业分类（科技、金融、消费等）
-  - 添加板块分类（新能源、半导体、医药等）
-  - 更新 `CATEGORY_LABELS` 映射
+  - ✅ 添加行业分类（科技、金融、消费等）
+  - ✅ 添加板块分类（新能源、半导体、医药等）
+  - ✅ 更新 `CATEGORY_LABELS` 映射
 
 #### 任务7.2: 更新数据源
 - **操作**：
-  - 在东方财富数据源中添加分类逻辑
-  - 根据新闻内容自动分类
-  - 返回正确的 `category` 字段
+  - ✅ 东方财富数据源中添加分类逻辑
+  - ✅ 根据新闻内容自动分类
+  - ✅ 返回正确的 `category` 字段
 
 #### 任务7.3: 更新分类筛选UI
-- **文件**：`components/NewsPageClient.tsx`
+- **文件**：`components/InfiniteNewsList.tsx`
 - **操作**：
-  - 添加行业和板块分类筛选
-  - 实现分类切换
+  - ✅ 添加行业和板块分类筛选
+  - ✅ 实现分类切换功能
 
 **验收标准**：
 - ✅ 新闻分类准确

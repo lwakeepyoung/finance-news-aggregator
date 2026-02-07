@@ -51,7 +51,7 @@ export function NewsCard({ news, highlightMatches, isFavorited, onToggleFavorite
       href={`/news/${news.id}`}
       className="block group"
     >
-      <article className="border rounded-lg overflow-hidden bg-card text-card-foreground transition-all hover:shadow-lg h-full flex flex-col">
+      <article className="border rounded-lg overflow-hidden bg-card text-card-foreground transition-all duration-300 hover:shadow-xl hover:-translate-y-1 h-full flex flex-col">
         {/* Image */}
         {news.imageUrl && (
           <div className="relative h-48 w-full bg-muted">

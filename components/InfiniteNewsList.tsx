@@ -4,10 +4,12 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useInView } from 'react-intersection-observer';
 import { useEffect, useState } from 'react';
 import { NewsCard } from './NewsCard';
+import { SkeletonCard } from './SkeletonCard';
 import { fetchNews } from '@/lib/api';
 import type { NewsItem, NewsCategory } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 import { useFavorites } from '@/hooks/useFavorites';
+import { Newspaper } from 'lucide-react';
 
 interface InfiniteNewsListProps {
   initialCategory?: NewsCategory;
@@ -65,20 +67,18 @@ export function InfiniteNewsList({ initialCategory = 'all', initialQuery = '' }:
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <div className="flex gap-2">
+      <div className="space-y-6">
+        {/* Category tabs skeleton */}
+        <div className="flex flex-wrap gap-2">
           {['all', 'stock', 'market', 'macro', 'company', 'industry', 'concept'].map((cat) => (
-            <div key={cat} className="h-8 w-20 bg-muted rounded animate-pulse" />
+            <div key={cat} className="h-10 w-24 bg-muted rounded animate-pulse" />
           ))}
         </div>
+        
+        {/* News grid skeleton */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="border rounded-lg p-4 bg-card">
-              <div className="h-4 w-24 bg-muted rounded mb-4 animate-pulse" />
-              <div className="h-6 w-full bg-muted rounded mb-2 animate-pulse" />
-              <div className="h-4 w-full bg-muted rounded mb-2 animate-pulse" />
-              <div className="h-4 w-3/4 bg-muted rounded animate-pulse" />
-            </div>
+            <SkeletonCard key={i} />
           ))}
         </div>
       </div>
@@ -117,15 +117,15 @@ export function InfiniteNewsList({ initialCategory = 'all', initialQuery = '' }:
   return (
     <div className="space-y-6">
       {/* Category Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 mb-6">
         {categories.map((category) => (
           <button
             key={category}
             onClick={() => setSelectedCategory(category)}
-            className={`px-4 py-2 rounded-md transition-colors ${
+            className={`px-4 py-2 rounded-full font-medium text-sm transition-all duration-200 ${
               selectedCategory === category
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                ? 'bg-primary text-primary-foreground shadow-md ring-2 ring-primary ring-offset-2'
+                : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             }`}
           >
             {CATEGORY_LABELS[category]}
@@ -135,8 +135,30 @@ export function InfiniteNewsList({ initialCategory = 'all', initialQuery = '' }:
 
       {/* News Grid */}
       {filteredNews.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          <p>暂无新闻</p>
+        <div className="text-center py-16">
+          <Newspaper className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-xl font-semibold mb-2 text-foreground">暂无新闻</h3>
+          <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+            {selectedCategory !== 'all' 
+              ? `当前分类 "${CATEGORY_LABELS[selectedCategory]}" 暂无新闻，请尝试其他分类` 
+              : '暂无新闻数据，请稍后刷新页面重试'}
+          </p>
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+            >
+              刷新页面
+            </button>
+            {selectedCategory !== 'all' && (
+              <button
+                onClick={() => setSelectedCategory('all')}
+                className="px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors"
+              >
+                查看全部
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <>
@@ -158,15 +180,24 @@ export function InfiniteNewsList({ initialCategory = 'all', initialQuery = '' }:
           </div>
 
           {/* Loading Indicator */}
-          <div ref={ref} className="flex justify-center py-8">
+          <div ref={ref} className="flex justify-center py-10">
             {isFetchingNextPage ? (
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                <span className="text-sm text-muted-foreground">加载中...</span>
+              <div className="flex flex-col items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                </div>
+                <span className="text-sm text-muted-foreground">正在加载更多新闻...</span>
               </div>
             ) : !hasNextPage ? (
-              <span className="text-sm text-muted-foreground">没有更多新闻了</span>
-            ) : null}
+              <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                <div className="w-12 h-px bg-border" />
+                <span className="text-sm">没有更多新闻了</span>
+              </div>
+            ) : (
+              <div className="h-4" />
+            )}
           </div>
         </>
       )}
