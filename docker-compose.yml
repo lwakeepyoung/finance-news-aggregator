@@ -1,0 +1,105 @@
+# 财经新闻聚合平台 - Docker Compose 配置
+
+# 📝 说明
+# 使用 Docker Compose 管理财经新闻聚合平台的本地开发环境
+# 包含应用服务、监控服务和开发工具
+
+version: '3.8'
+
+services:
+  # ===========================================
+  # 主应用服务
+  # ===========================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    
+    image: finance-news-aggregator:latest
+    
+    container_name: finance-news-app
+    
+    ports:
+      - "3000:3000"
+    
+    environment:
+      # 应用配置
+      - NEXT_PUBLIC_APP_TITLE=财经新闻聚合
+      - NEXT_PUBLIC_APP_DESCRIPTION=基于 Next.js 15 构建的财经新闻聚合平台
+      - NEXT_PUBLIC_APP_ENV=development
+      
+      # 开发配置
+      - NODE_ENV=development
+      - PORT=3000
+      - HOSTNAME=localhost
+      
+      # 监控配置
+      - NEXT_PUBLIC_MONITORING_ENABLED=true
+      - MONITORING_CHECK_INTERVAL=60000
+      - MONITORING_TIMEOUT=10000
+      
+      # 缓存配置
+      - NEXT_PUBLIC_CACHE_ENABLED=true
+      - CACHE_EXPIRY_SECONDS=300
+      
+      # 数据源配置
+      - NEXT_PUBLIC_DEFAULT_DATA_SOURCE=rss
+      - NEXT_PUBLIC_RSS_ENABLED=true
+      - NEXT_PUBLIC_MCP_ENABLED=false
+      - NEXT_PUBLIC_MOCK_ENABLED=false
+      
+      # UI 配置
+      - NEXT_PUBLIC_DARK_MODE_ENABLED=true
+      - NEXT_PUBLIC_DEFAULT_THEME=system
+      
+      # 外部服务配置（可选）
+      # - NEXT_PUBLIC_NEWSAPI_KEY=your_newsapi_key
+      # - NEXT_PUBLIC_GNEWS_API_KEY=your_gnews_api_key
+      # - MCP_SERVER_URL=http://localhost:8080
+      # - NEXT_PUBLIC_CORS_ENABLED=true
+    
+    volumes:
+      # 开发模式下的代码热更新
+      - ./app:/app
+      - ./app/node_modules:/app/node_modules
+      - ./app/.next:/app/.next
+    
+    restart: unless-stopped
+    
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').createServer((req, res) => { if (req.url === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ status: 'healthy', timestamp: new Date().toISOString() })); } }).listen(3000); }"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ===========================================
+  # MCP 测试服务器（可选）
+  # ===========================================
+  mcp-server:
+    build:
+      context: examples
+      dockerfile: Dockerfile.mcp
+    
+    image: finance-news-mcp-server:latest
+    
+    container_name: finance-news-mcp-server
+    
+    ports:
+      - "8080:8080"
+    
+    environment:
+      - NODE_ENV=production
+    
+    restart: unless-stopped
+    
+    profiles:
+      - mcp
+
+# ===========================================
+  # Networks
+  # ===========================================
+networks:
+  default:
+    driver: bridge
