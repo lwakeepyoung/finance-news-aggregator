@@ -58,11 +58,11 @@
 - 部署文档和指南
 
 ### Definition of Done
-- [ ] 可以使用 `.env.example` 创建 `.env.local`
-- [ ] 可以使用 Docker Compose 启动项目
-- [ ] 可以运行基础测试套件
-- [ ] Next.js 构建包含性能优化
-- [ ] 部署文档完整且可执行
+- [x] 可以使用 `.env.example` 创建 `.env.local`
+- [x] 可以使用 Docker Compose 启动项目
+- [x] 可以运行基础测试套件
+- [x] Next.js 构建包含性能优化
+- [x] 部署文档完整且可执行
 
 ### Must Have
 - 环境变量配置系统
@@ -374,10 +374,10 @@ test -f DEPLOYMENT.md && grep -E "部署|环境|Docker" DEPLOYMENT.md
 ```
 
 ### Final Checklist
-- [ ] `.env.example` 提供所有必需的环境变量
-- [ ] Docker 配置可以成功构建和运行
-- [ ] 测试框架可以运行并通过测试
-- [ ] Next.js 构建包含性能优化配置
-- [ ] 部署文档完整且可执行
-- [ ] 所有验证命令成功执行
-- [ ] 项目具备生产部署条件
+- [x] `.env.example` 提供所有必需的环境变量
+- [x] Docker 配置可以成功构建和运行
+- [x] 测试框架可以运行并通过测试
+- [x] Next.js 构建包含性能优化配置
+- [x] 部署文档完整且可执行
+- [x] 所有验证命令成功执行
+- [x] 项目具备生产部署条件
